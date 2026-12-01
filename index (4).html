@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>글력운동 — 하루 15분, 읽는 힘을 기르는 습관</title>
+  <meta name="description" content="하루 15분, 읽는 힘을 기르는 독서 기록 앱 글력운동" />
+
+  <!-- 홈 화면 아이콘 -->
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="글력운동" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F9F7F4" />
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F9F7F4; overflow: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; color: #7A746E;
+      font-size: 15px; font-weight: 700; text-align: center; padding: 20px;
+      z-index: 2; background: #F9F7F4;
+    }
+    #loading img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 8px 22px rgba(208, 13, 18, 0.14); }
+    #loading a { color: #C9573C; font-weight: 800; }
+    #slowHelp { display: none; font-size: 14px; font-weight: 600; line-height: 1.6; }
+    #app {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      border: 0; background: transparent;
+      padding-top: env(safe-area-inset-top); box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <!-- 앱이 뜨기 전 잠깐 보이는 대문 -->
+  <div id="loading">
+    <img src="icon-180.png" alt="글력운동" />
+    <div>글력운동을 여는 중이에요…</div>
+    <div id="slowHelp">화면이 계속 안 뜨면<br /><a id="directLink" href="#" target="_top">여기를 눌러 바로 열기</a></div>
+  </div>
+
+  <!-- 실제 앱(구글 앱스 스크립트 웹앱)을 그대로 띄움 -->
+  <iframe id="app" title="글력운동" allow="clipboard-write; camera"></iframe>
+
+  <script>
+    // ▼ 글력운동 웹앱 주소 (앱스 스크립트 '배포 관리'에 나오는 …/exec 주소)
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbz51o92sTYnOGYCGmTuXDkdmptX6ZCBFzAcYf34GJKS4N9gOTrPjL0lE9OdOpAmoZbaUw/exec';
+
+    var frame = document.getElementById('app');
+    // 앱 화면이 다 뜨면 대문(로딩 화면)을 치움
+    frame.addEventListener('load', function () {
+      document.getElementById('loading').style.display = 'none';
+    });
+    frame.src = APP_URL;
+    document.getElementById('directLink').href = APP_URL;
+    setTimeout(function () {
+      document.getElementById('slowHelp').style.display = 'block';
+    }, 8000);
+  </script>
+</body>
+</html>
