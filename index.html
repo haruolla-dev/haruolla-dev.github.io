@@ -44,11 +44,11 @@
   </div>
 
   <!-- 실제 앱(구글 앱스 스크립트 웹앱)을 그대로 띄움 -->
-  <iframe id="app" title="글력운동" allow="clipboard-write; camera"></iframe>
+  <iframe id="app" title="글력운동" allow="clipboard-write; camera; screen-wake-lock"></iframe>
 
   <script>
     // ▼ 글력운동 웹앱 주소 (앱스 스크립트 '배포 관리'에 나오는 …/exec 주소)
-        var APP_URL = 'https://script.google.com/macros/s/AKfycbwyn8q8bD2BRjSAIANmkLuI9lpXrWmaEzZBVlk4uswotRCMTS4_EalIQn6w2GsDtfMv/exec';
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbwyn8q8bD2BRjSAIANmkLuI9lpXrWmaEzZBVlk4uswotRCMTS4_EalIQn6w2GsDtfMv/exec';
 
     var frame = document.getElementById('app');
     // 앱 화면이 다 뜨면 대문(로딩 화면)을 치움
@@ -60,6 +60,59 @@
     setTimeout(function () {
       document.getElementById('slowHelp').style.display = 'block';
     }, 8000);
+
+    // ===== 타이머가 도는 동안 화면 켜 두기 =====
+    // 앱 안에서 [시작]/[멈춤]을 누르면 앱이 신호를 보내고, 대문이 화면 켜짐을 요청·해제함
+    var wantAwake = false;
+    var wakeSentinel = null;
+    var lastAsker = null;
+
+    function tellApp(ok) {
+      try {
+        if (lastAsker) lastAsker.postMessage({ source: 'geulryeok-gate', type: 'wakeLockStatus', ok: ok }, '*');
+      } catch (e) {}
+    }
+
+    function keepAwake() {
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+        tellApp(false);
+        return;
+      }
+      if (wakeSentinel) {
+        tellApp(true);
+        return;
+      }
+      navigator.wakeLock.request('screen').then(function (s) {
+        wakeSentinel = s;
+        s.addEventListener('release', function () { wakeSentinel = null; });
+        tellApp(true);
+      }).catch(function () {
+        tellApp(false);
+      });
+    }
+
+    function letSleep() {
+      if (wakeSentinel) {
+        try { wakeSentinel.release(); } catch (e) {}
+        wakeSentinel = null;
+      }
+    }
+
+    window.addEventListener('message', function (ev) {
+      var o = String(ev.origin || '');
+      if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(o.replace(/^https:\/\//, ''))) return;
+      var d = ev.data || {};
+      if (d.source !== 'geulryeok' || d.type !== 'wakeLock') return;
+      lastAsker = ev.source;
+      wantAwake = !!d.on;
+      if (wantAwake) keepAwake();
+      else letSleep();
+    });
+
+    // 다른 앱에 다녀오면 화면 켜짐이 풀리므로, 타이머가 아직 돌고 있으면 다시 요청
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && wantAwake) keepAwake();
+    });
   </script>
 </body>
 </html>
