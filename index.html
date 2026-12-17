@@ -17,7 +17,9 @@
   <meta name="theme-color" content="#F9F7F4" />
 
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; background: #F9F7F4; overflow: hidden; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F9F7F4; overflow: hidden; overscroll-behavior: none; }
+    /* 아래 홈 막대 자리는 앱 아래 탭과 같은 흰색 */
+    #bottomSafe { position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom); background: #FFFFFF; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
     #loading {
       position: fixed; inset: 0; display: flex; flex-direction: column;
@@ -28,10 +30,16 @@
     #loading img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 8px 22px rgba(208, 13, 18, 0.14); }
     #loading a { color: #C9573C; font-weight: 800; }
     #slowHelp { display: none; font-size: 14px; font-weight: 600; line-height: 1.6; }
+    /* 앱은 위 시계 줄과 아래 홈 막대를 피해서 그 사이에만 띄움
+       (아이폰은 틀 안 내용이 넓으면 틀을 늘려 버리므로 width:1px + min-width:100%로 고정) */
     #app {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      position: fixed;
+      top: env(safe-area-inset-top);
+      left: 0;
+      width: 1px; min-width: 100%; max-width: 100%;
+      height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       border: 0; background: transparent;
-      padding-top: env(safe-area-inset-top); box-sizing: border-box;
+      display: block;
     }
   </style>
 </head>
@@ -45,6 +53,7 @@
 
   <!-- 실제 앱(구글 앱스 스크립트 웹앱)을 그대로 띄움 -->
   <iframe id="app" title="글력운동" allow="clipboard-write; camera; screen-wake-lock"></iframe>
+  <div id="bottomSafe"></div>
 
   <script>
     // ▼ 글력운동 웹앱 주소 (앱스 스크립트 '배포 관리'에 나오는 …/exec 주소)
